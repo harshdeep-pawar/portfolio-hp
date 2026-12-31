@@ -1,73 +1,33 @@
-# Welcome to your Lovable project
+# Harshdeep Pawar’s portfolio
 
-## Project info
+The site uses React, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide and React Router.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Run these commands from the directory containing this README.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+Deploy the contents of `dist`. The Vercel rewrites in `vercel.json` support direct visits to `/projects` and `/certifications`. Other static hosts should serve `index.html` for those two paths.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Content
 
-**Use GitHub Codespaces**
+- `src/data/profile.ts` contains the public contact links and primary navigation.
+- `src/data/projects.ts` contains case studies and earlier projects. Each featured project uses two browser screenshots in `public/projects` named with the project ID and the viewport width. Only set `live` for a working public demo.
+- `src/data/credentials.ts` powers the certificate gallery. The first seven credentials appear on the homepage. A credential without a file renders as text. For a PNG or PDF in `public/certificates`, include a matching WebP thumbnail in `public/thumbs`. PDFs also need a full-size WebP rendition alongside the original for mobile viewing. The Git and Java documents in `source-assets` stay outside the deployed site.
+- `public/profile.png` is the source photograph. The responsive WebP encodings are referenced by both `index.html` and `Hero.tsx`. The backdrop filter and foreground mask in the hero are specific to this portrait. Recheck them and refresh `public/social.jpg` if the photo changes.
+- `public/resume.pdf` is served unchanged. The contact form prepares an email draft locally. The portfolio assistant uses local answers.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Design and hosting
 
-## What technologies are used for this project?
+`src/index.css` defines the color, type, spacing and layout tokens. Section-specific styles live under `src/styles`. Theme initialization runs in `index.html` before React renders. The site defaults to dark and remembers light, dark or system mode.
 
-This project is built with:
+Before moving domains, update the canonical link, Open Graph image, structured data, route metadata in `src/App.tsx`, sitemap and robots file. The current hostname follows the [GitHub profile](https://github.com/harshdeep-pawar).
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Fonts are self-hosted with licenses in `public/fonts`. Technology and issuer marks come from [Devicon](https://github.com/devicons/devicon) and [Simple Icons](https://simpleicons.org/) via Iconify. Trademarks belong to their respective owners.

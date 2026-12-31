@@ -1,25 +1,31 @@
-import { motion } from 'framer-motion';
-
-const Footer = () => {
+import { ArrowUp } from 'lucide-react';
+import { Logo, Socials } from './Common';
+export default function Footer() {
   return (
-    <footer className="bg-card border-t border-border py-6 sm:py-8">
-      <div className="section-container">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4"
-        >
-          <p className="text-muted-foreground text-xs sm:text-sm text-center sm:text-left">
-            © {new Date().getFullYear()} Harshdeep Pawar. All rights reserved.
-          </p>
-          <p className="text-muted-foreground text-xs sm:text-sm">
-            Developed by <span className="text-primary font-semibold">Harshdeep Pawar</span>
-          </p>
-        </motion.div>
+    <footer>
+      <div className="wrap">
+        <div className="foot-inner">
+          <Logo />
+          <div>
+            <strong>Harshdeep Pawar</strong>
+            <p>Software Engineer &amp; Full Stack Developer</p>
+          </div>
+          <nav aria-label="Footer">
+            {['About', 'Projects', 'Achievements', 'Education', 'Contact'].map((s) => (
+              <a key={s} href={'/#' + s.toLowerCase()}>
+                {s}
+              </a>
+            ))}
+          </nav>
+          <Socials extended />
+        </div>
+        <div className="copyright">
+          © {new Date().getFullYear()} Harshdeep Pawar{' '}
+          <a href="#main" className="text-link">
+            Back to top <ArrowUp size={17} />
+          </a>
+        </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

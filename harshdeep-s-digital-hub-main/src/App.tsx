@@ -1,33 +1,74 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import ProjectsPage from "./pages/ProjectsPage";
-import CertificationsPage from "./pages/CertificationsPage";
-import Chatbot from "./components/Chatbot";
+import { lazy, Suspense, useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { MessageCircle } from 'lucide-react';
+import Index from './pages/Index';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Projects from './components/Projects';
+import Certifications from './components/Certifications';
+import NotFound from './pages/NotFound';
 
-const queryClient = new QueryClient();
+const Chatbot = lazy(() => import('./components/Chatbot'));
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+function Layout() {
+  const { pathname } = useLocation();
+  const [chat, setChat] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView({ behavior: 'instant' });
+    if (pathname !== '/') {
+      document.title =
+        (pathname === '/projects'
+          ? 'Projects'
+          : pathname === '/certifications'
+            ? 'Certifications'
+            : 'Page not found') + ' | Harshdeep Pawar';
+      document
+        .querySelector('link[rel=canonical]')
+        ?.setAttribute('href', 'https://portfolio-hp-777.vercel.app' + pathname);
+    }
+  }, [pathname]);
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main">
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/certifications" element={<CertificationsPage />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/projects" element={<Projects page />} />
+          <Route path="/certifications" element={<Certifications page />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <Chatbot />
+      </main>
+      <Footer />
+      <button
+        aria-label="Open portfolio assistant"
+        className="chat-trigger"
+        onClick={() => {
+          setLoaded(true);
+          setChat(true);
+        }}
+      >
+        <MessageCircle size={23} />
+      </button>
+      {loaded && (
+        <Suspense fallback={null}>
+          <Chatbot open={chat} close={() => setChat(false)} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Layout />
       </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+    </MotionConfig>
+  );
+}

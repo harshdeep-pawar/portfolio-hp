@@ -1,18 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Harshdeep Pawar | Full Stack Developer</title>
-    <meta name="description" content="Harshdeep Pawar - Full Stack Developer building scalable, modern and user-focused web applications." />
+    <script>
+      try {
+        const preference = localStorage.getItem('hp-theme');
+        if (
+          preference === 'light' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: light)').matches)
+        ) {
+          document.documentElement.className = 'light';
+        }
+      } catch {}
+    </script>
+    <title>Harshdeep Pawar | Software Engineer &amp; Full Stack Developer</title>
+    <meta
+      name="description"
+      content="Explore the portfolio of Harshdeep Pawar, a Software Engineer and Full Stack Developer specializing in MERN Stack development, modern web applications, REST APIs, and responsive digital experiences."
+    />
     <meta name="author" content="Harshdeep Pawar" />
-  
-    
-    <meta property="og:title" content="Harshdeep Pawar | Full Stack Developer" />
-    <meta property="og:description" content="Full Stack Developer building scalable, modern and user-focused web applications." />
+    <link rel="canonical" href="https://portfolio-hp-777.vercel.app/" />
+    <link rel="icon" href="/hp.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="image"
+      imagesrcset="/portrait-540.webp 540w, /portrait-924.webp 924w"
+      imagesizes="(min-width: 900px) 46vw, 95vw"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="font" href="/fonts/space-grotesk.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/inter.woff2" type="font/woff2" crossorigin />
+    <meta property="og:title" content="Harshdeep Pawar | Software Engineer &amp; Full Stack Developer" />
+    <meta
+      property="og:description"
+      content="Explore Harshdeep’s MERN stack projects, engineering experience and responsive web applications."
+    />
     <meta property="og:type" content="website" />
-    
+    <meta property="og:url" content="https://portfolio-hp-777.vercel.app/" />
+    <meta property="og:image" content="https://portfolio-hp-777.vercel.app/social.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Harshdeep Pawar, Software Engineer and Full Stack Developer"
+    />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Harshdeep Pawar",
+        "jobTitle": "Software Engineer | Full Stack Developer",
+        "url": "https://portfolio-hp-777.vercel.app/",
+        "image": "https://portfolio-hp-777.vercel.app/portrait-924.webp",
+        "email": "harshdeeppawar2006@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Indore",
+          "addressRegion": "Madhya Pradesh",
+          "addressCountry": "IN"
+        },
+        "knowsAbout": ["MERN stack", "REST APIs", "Full stack development"],
+        "sameAs": [
+          "https://github.com/harshdeep-pawar",
+          "https://www.linkedin.com/in/harshdeep-pawar-harshdeep16/"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

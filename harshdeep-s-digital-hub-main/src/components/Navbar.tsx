@@ -1,155 +1,172 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
+import { Moon, Sun, Monitor, Check } from 'lucide-react';
+import { Logo, ResumeLink, Modal } from './Common';
+import { navigation } from '@/data/profile';
 
-const navLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Education', href: '#education' },
-  { name: 'Certifications', href: '#certifications' },
-  { name: 'Contact', href: '#contact' },
-];
-
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
-
+const themes = { dark: Moon, light: Sun, system: Monitor };
+type Theme = keyof typeof themes;
+function ThemeSwitch() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      const t = localStorage.getItem('hp-theme');
+      if (t === 'light' || t === 'system') return t;
+    } catch {
+      /* Use the default when storage is blocked. */
+    }
+    return 'dark';
+  });
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-
-      // Track active section
-      const sections = navLinks.map(l => l.href.slice(1));
-      for (const id of sections.reverse()) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 120) {
-          setActiveSection(id);
-          break;
-        }
-      }
+    const query = matchMedia('(prefers-color-scheme: light)');
+    const apply = () => {
+      document.documentElement.className =
+        theme === 'system' ? (query.matches ? 'light' : 'dark') : theme;
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Lock body scroll when mobile menu is open
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, [theme]);
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
-
-  const handleNavClick = (href: string) => {
-    setIsOpen(false);
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+    if (!open) return;
+    function dismiss(e: Event) {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [open]);
+  const Icon = theme === 'dark' ? Sun : theme === 'light' ? Moon : Monitor;
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, type: 'spring', stiffness: 100 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-background/90 backdrop-blur-lg border-b border-border shadow-lg shadow-background/20' : 'bg-transparent'
-      }`}
+    <div
+      className="relative"
+      ref={box}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false);
+          trigger.current.focus();
+        }
+      }}
     >
-      <div className="section-container">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          <motion.a
-            href="#home"
-            onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}
-            className="text-xl sm:text-2xl font-bold gradient-text"
-            whileHover={{ scale: 1.05 }}
-          >
-            HP
-          </motion.a>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                  activeSection === link.href.slice(1)
-                    ? 'text-primary bg-primary/10'
-                    : 'text-muted-foreground hover:text-primary hover:bg-primary/5'
-                }`}
+      <button
+        ref={trigger}
+        className="icon-btn"
+        onClick={() => setOpen(!open)}
+        aria-label={'Change theme, currently ' + theme}
+        aria-expanded={open}
+      >
+        <Icon size={20} />
+      </button>
+      {open && (
+        <div className="theme-pop">
+          {(Object.keys(themes) as Theme[]).map((t) => {
+            const Symbol = themes[t];
+            return (
+              <button
+                key={t}
+                aria-pressed={t === theme}
+                onClick={() => {
+                  setTheme(t);
+                  setOpen(false);
+                  trigger.current.focus();
+                  try {
+                    localStorage.setItem('hp-theme', t);
+                  } catch {
+                    /* In-memory preference remains active. */
+                  }
+                }}
               >
-                {link.name}
-              </a>
-            ))}
-          </div>
+                <Symbol size={17} />
+                {t}
+                {t === theme && <Check size={16} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
-          {/* Mobile Menu Button */}
-          <motion.button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-foreground rounded-lg hover:bg-muted transition-colors"
-            whileTap={{ scale: 0.9 }}
-            aria-label="Toggle menu"
+export default function Navbar() {
+  const { pathname } = useLocation();
+  const [drawer, setDrawer] = useState(false);
+  const [active, setActive] = useState(pathname === '/' ? 'home' : pathname.slice(1));
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress, scrollY } = useScroll();
+  function track(y: number) {
+    setScrolled(y > 12);
+    if (pathname !== '/') return;
+    const current = navigation
+      .map((n) => n.toLowerCase())
+      .reverse()
+      .find(
+        (id) =>
+          (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <
+          window.innerHeight * 0.33,
+      );
+    setActive(
+      y + window.innerHeight >= document.documentElement.scrollHeight - 2
+        ? 'contact'
+        : current || 'home',
+    );
+  }
+  useMotionValueEvent(scrollY, 'change', track);
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 1050px)');
+    const close = () => {
+      if (wide.matches) setDrawer(false);
+    };
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, []);
+  function links(mobile = false) {
+    return navigation.map((name) => {
+      const id = name.toLowerCase();
+      return (
+        <a
+          key={id}
+          href={'/#' + id}
+          aria-current={active === id ? 'location' : undefined}
+          onClick={() => setDrawer(false)}
+        >
+          {name}
+          {active === id && !mobile && <motion.span layoutId="active" transition={{ duration: 0.25 }} />}
+        </a>
+      );
+    });
+  }
+  return (
+    <header className={scrolled ? 'scrolled' : ''}>
+      <div className="wrap bar">
+        <Logo />
+        <nav aria-label="Main">{links()}</nav>
+        <div className="actions">
+          <ThemeSwitch />
+          <ResumeLink compact />
+          <button
+            className="hamburger icon-btn"
+            aria-label="Open navigation"
+            aria-expanded={drawer}
+            onClick={() => setDrawer(true)}
           >
-            <AnimatePresence mode="wait">
-              {isOpen ? (
-                <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <X size={24} />
-                </motion.div>
-              ) : (
-                <motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <Menu size={24} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
+            <span />
+            <span />
+          </button>
         </div>
       </div>
-
-      {/* Mobile Navigation Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="md:hidden fixed inset-0 top-16 bg-background/60 backdrop-blur-sm z-40"
-              onClick={() => setIsOpen(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="md:hidden bg-card/95 backdrop-blur-xl border-b border-border relative z-50"
-            >
-              <div className="section-container py-4 flex flex-col gap-1">
-                {navLinks.map((link, i) => (
-                  <motion.a
-                    key={link.name}
-                    href={link.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                    className={`px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 ${
-                      activeSection === link.href.slice(1)
-                        ? 'text-primary bg-primary/10'
-                        : 'text-muted-foreground hover:text-primary hover:bg-primary/5'
-                    }`}
-                  >
-                    {link.name}
-                  </motion.a>
-                ))}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+      <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+      {drawer && (
+        <Modal title="Navigation" className="drawer" onClose={() => setDrawer(false)}>
+          <nav aria-label="Mobile">{links(true)}</nav>
+        </Modal>
+      )}
+    </header>
   );
-};
-
-export default Navbar;
+}

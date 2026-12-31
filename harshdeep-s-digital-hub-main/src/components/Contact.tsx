@@ -1,96 +1,112 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { Github, Linkedin, Mail, MapPin, Instagram } from 'lucide-react';
-
-const contactLinks = [
-  {
-    icon: Github,
-    label: 'GitHub',
-    value: 'harshdeep-pawar',
-    href: 'https://github.com/harshdeep-pawar',
-  },
-  {
-    icon: Linkedin,
-    label: 'LinkedIn',
-    value: 'harshdeep-pawar-harshdeep16',
-    href: 'https://www.linkedin.com/in/harshdeep-pawar-harshdeep16/',
-  },
-  {
-    icon: Mail,
-    label: 'Email',
-    value: 'harshdeeppawar2006@gmail.com',
-    href: 'mailto:harshdeeppawar2006@gmail.com',
-  },
-  {
-    icon: Instagram,
-    label: 'Instagram',
-    value: 'harshdeep_16.1',
-    href: 'https://www.instagram.com/harshdeep_16.1?igsh=MW9jZ2Nla3g1ZnA5Yg==',
-  },
-  {
-    icon: MapPin,
-    label: 'Location',
-    value: 'Indore, Madhya Pradesh',
-    href: null,
-  },
-];
-
-const Contact = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-
+import { useState, type FormEvent } from 'react';
+import { ArrowUpRight, Copy, Check, Eye, MapPin, Phone } from 'lucide-react';
+import { profile } from '@/data/profile';
+import { ResumeLink, Socials, Reveal } from './Common';
+export default function Contact() {
+  const [copied, setCopied] = useState('');
+  const [draft, setDraft] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied('Email copied');
+    } catch {
+      setCopied('Select the email address to copy it manually.');
+    }
+    setTimeout(() => setCopied(''), 3500);
+  }
+  function compose(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const read = (k: string) => String(form.get(k)).trim();
+    const body = read('message') + '\n\n' + read('name') + '\n' + read('email');
+    window.location.href =
+      'mailto:' +
+      profile.email +
+      '?subject=' +
+      encodeURIComponent(read('subject')) +
+      '&body=' +
+      encodeURIComponent(body);
+    setDraft(true);
+  }
   return (
-    <section id="contact" className="section-padding">
-      <div className="section-container" ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10 sm:mb-12"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Get In <span className="gradient-text">Touch</span>
+    <section className="section contact" id="contact">
+      <div className="wrap contact-grid">
+        <Reveal>
+          <p className="label">08 / Contact</p>
+          <h2>
+            Have an Idea?
+            <br />
+            Let’s Build Something <span className="accent">Meaningful.</span>
           </h2>
-          <div className="w-24 h-1 bg-primary mx-auto rounded-full" />
-          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-sm sm:text-base">
-            Feel free to reach out for collaborations or just a friendly hello!
+          <p className="my-6">
+            I’m interested in software engineering opportunities, full-stack development projects, and
+            meaningful technical collaborations.
           </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 max-w-4xl mx-auto">
-          {contactLinks.map((contact, index) => (
-            <motion.div
-              key={contact.label}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            >
-              {contact.href ? (
-                <a
-                  href={contact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block bg-card border border-border rounded-xl p-5 sm:p-6 text-center hover:border-primary transition-all duration-300 card-glow h-full"
-                >
-                  <contact.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary mx-auto mb-2 sm:mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1 text-sm sm:text-base">{contact.label}</h3>
-                  <p className="text-muted-foreground text-xs sm:text-sm break-all">{contact.value}</p>
-                </a>
-              ) : (
-                <div className="bg-card border border-border rounded-xl p-5 sm:p-6 text-center h-full">
-                  <contact.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary mx-auto mb-2 sm:mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1 text-sm sm:text-base">{contact.label}</h3>
-                  <p className="text-muted-foreground text-xs sm:text-sm">{contact.value}</p>
-                </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
+          <div className="email">
+            <a href={'mailto:' + profile.email}>{profile.email}</a>
+            <button className="icon-btn" onClick={copy} aria-label="Copy email">
+              {copied === 'Email copied' ? <Check size={18} /> : <Copy size={18} />}
+            </button>
+          </div>
+          <span role="status" className="accent text-sm">
+            {copied}
+          </span>
+          <a className="text-link" href="tel:+917804034619">
+            <Phone size={17} />
+            {profile.phone}
+          </a>
+          <p className="flex gap-2 items-center text-sm my-2">
+            <MapPin size={17} />
+            {profile.location}
+          </p>
+          <Socials extended />
+          <div id="resume" className="ctas mt-5">
+            <ResumeLink />
+            <a className="text-link" href="/resume.pdf" rel="noreferrer" target="_blank">
+              <Eye size={17} />
+              View Resume
+            </a>
+          </div>
+        </Reveal>
+        <Reveal className="panel">
+          <form onSubmit={compose} onInput={() => setDraft(false)}>
+            <h3>Write an email</h3>
+            {['Name', 'Email', 'Subject'].map((field) => (
+              <label key={field}>
+                {field}
+                <input
+                  name={field.toLowerCase()}
+                  required
+                  type={field === 'Email' ? 'email' : 'text'}
+                  autoComplete={field === 'Subject' ? 'off' : field.toLowerCase()}
+                  pattern={field === 'Email' ? undefined : '.*\\S.*'}
+                  maxLength={100}
+                />
+              </label>
+            ))}
+            <label>
+              Message
+              <textarea
+                rows={4}
+                required
+                name="message"
+                maxLength={1200}
+                onChange={(e) =>
+                  e.target.setCustomValidity(e.target.value.trim() ? '' : 'Enter a message.')
+                }
+              />
+            </label>
+            <button className="btn primary">
+              Open email app <ArrowUpRight size={18} />
+            </button>
+            <p role="status">
+              {draft
+                ? 'Send the draft in your email app. If nothing opened, copy my address and email me directly.'
+                : 'This opens a draft in your email app for you to review and send.'}
+            </p>
+          </form>
+        </Reveal>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}
